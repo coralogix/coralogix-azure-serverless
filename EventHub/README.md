@@ -50,7 +50,9 @@ Deploy the EventHub integration by clicking the button below and signing into yo
 
 **EventHub Consumer Group** - The name of the EventHub Consumer Group (defaults to $Default if not specified).
 
-**EventHub Start Position** (Optional) - Where to start reading a partition that has no checkpoint yet: `earliest` (default) reads everything still retained in the Event Hub, `latest` reads only events that arrive after the function starts. Existing checkpoints are always used. See [Start position and redeploying](#start-position-and-redeploying).
+**EventHub Start Position** (Optional) - Where each partition starts reading when the function has no saved position (checkpoint) for it yet, for example on a new deployment:
+* `earliest` (default): continues from the saved position, or starts from the oldest event still in the Event Hub if there is none.
+* `latest`: continues from the saved position, or starts with new events only if there is none. Events can be skipped until each partition receives its first event (see [Start position and redeploying](#start-position-and-redeploying)).
 
 **Function App Service Plan Type** - The type of the Function App Service Plan. Choose Premium if you need vNet Support.
 

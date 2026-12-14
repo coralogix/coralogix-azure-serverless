@@ -94,7 +94,7 @@
       "defaultValue": "earliest",
       "allowedValues": ["earliest", "latest"],
       "metadata": {
-        "description": "Optional: Where to start reading a partition that has no checkpoint yet (a new deployment, a new storage account or a new consumer group). 'earliest' (default) reads everything still retained in the Event Hub; 'latest' reads only events that arrive after the function starts. Existing checkpoints are always used."
+        "description": "Optional: Where each partition starts reading when there is no saved position (checkpoint) for it yet, e.g. on a new deployment. 'earliest' (default): continue from the saved position, or start from the oldest event still in the Event Hub if there is none. 'latest': continue from the saved position, or start with new events only if there is none; events can be skipped until each partition receives its first event."
       }
     },
     "FunctionAppServicePlanType": {
