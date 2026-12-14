@@ -89,6 +89,14 @@
         "description": "The name of the EventHub Consumer Group."
       }
     },
+    "EventhubStartPosition": {
+      "type": "string",
+      "defaultValue": "earliest",
+      "allowedValues": ["earliest", "latest"],
+      "metadata": {
+        "description": "Optional: Where to start reading a partition that has no checkpoint yet (a new deployment, a new storage account or a new consumer group). 'earliest' (default) reads everything still retained in the Event Hub; 'latest' reads only events that arrive after the function starts. Existing checkpoints are always used."
+      }
+    },
     "FunctionAppServicePlanType": {
       "type": "string",
       "defaultValue": "Consumption",
@@ -153,7 +161,7 @@
     "applicationInsightsName": "[variables('functionAppName')]",
     "storageAccountName": "[format('azfunctions{0}', uniqueString(resourceGroup().id))]",
     "location": "[resourceGroup().location]",
-    "packageUri": "https://github.com/coralogix/coralogix-azure-serverless/releases/download/EventHub-v3.8.6/EventHub-FunctionApp.zip",
+    "packageUri": "https://github.com/coralogix/coralogix-azure-serverless/releases/download/EventHub-v3.9.0/EventHub-FunctionApp.zip",
     "sku": "[if(equals(parameters('FunctionAppServicePlanType'), 'Consumption'), 'Y1', 'EP1')]"
   },
   "resources": [
@@ -283,6 +291,7 @@
         "EVENTHUB_CONNECT_STRING": "[concat('Endpoint=sb://', parameters('eventHubNamespace'), '.servicebus.windows.net/;SharedAccessKeyName=', parameters('EventhubSharedAccessKeyName'), ';SharedAccessKey=', listKeys(resourceId(parameters('EventhubResourceGroup'), 'Microsoft.EventHub/namespaces/authorizationRules', parameters('EventhubNamespace'), parameters('EventhubSharedAccessKeyName')), '2017-04-01').primaryKey, ';EntityPath=', parameters('EventhubInstanceName'))]",
         "EVENTHUB_INSTANCE_NAME": "[parameters('EventhubInstanceName')]",
         "EVENTHUB_CONSUMER_GROUP": "[parameters('EventhubConsumerGroup')]",
+        "AzureFunctionsJobHost__extensions__eventHubs__initialOffsetOptions__type": "[if(equals(parameters('EventhubStartPosition'), 'latest'), 'fromEnd', 'fromStart')]",
         "FUNCTION_APP_NAME": "[parameters('functionAppName')]",
         "NEWLINE_PATTERN": "[parameters('NewlinePattern')]",
         "BLOCKING_PATTERN": "[parameters('BlockingPattern')]",
