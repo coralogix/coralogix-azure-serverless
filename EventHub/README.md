@@ -50,6 +50,10 @@ Deploy the EventHub integration by clicking the button below and signing into yo
 
 **EventHub Consumer Group** - The name of the EventHub Consumer Group (defaults to $Default if not specified).
 
+**EventHub Start Position** (Optional) - Where each partition starts reading when the function has no saved position (checkpoint) for it yet, for example on a new deployment:
+* `earliest` (default): continues from the saved position, or starts from the oldest event still in the Event Hub if there is none.
+* `latest`: continues from the saved position, or starts with new events only if there is none. Events can be skipped until each partition receives its first event (see [Start position and redeploying](#start-position-and-redeploying)).
+
 **Function App Service Plan Type** - The type of the Function App Service Plan. Choose Premium if you need vNet Support.
 
 **Function App Name** (Optional) - Custom name for the Azure Function to be used in Coralogix logs. Defaults to 'coralogix-eventhub-func-{uniqueId}' if not specified.
@@ -136,6 +140,21 @@ BLOCKING_PATTERN="password|secret|token"
 # Block specific log levels
 BLOCKING_PATTERN="\\[DEBUG\\]|\\[TRACE\\]"
 ```
+
+## Start position and redeploying
+
+The function saves its position in each Event Hub partition (a checkpoint) in its own storage account, in the `azure-webjobs-eventhub` container, per Event Hub namespace, Event Hub and consumer group. A deployment continues from these checkpoints, so redeploying into the same resource group, even after deleting the function app, does not resend anything.
+
+A deployment that has no checkpoints starts at the `EventhubStartPosition`. With the default, `earliest`, it sends everything still retained in the Event Hub (for example, a day of logs with 1-day retention). This happens when:
+* The function is deployed into a different resource group. The storage account name is derived from the resource group, so a new resource group means a new storage account. Each integration created from the Coralogix UI gets its own resource group, so a new UI integration always starts without checkpoints.
+* The function's storage account (`azfunctions...`) is deleted. The function also stops working until it is redeployed.
+* The consumer group changes.
+
+When the new deployment replaces an existing one that reads the same Event Hub and consumer group, that backlog is a duplicate. If both run at the same time with different storage accounts, they do not coordinate and both send every event until the old one is removed. To replace a deployment without duplicates, deploy the new one with `EventhubStartPosition` set to `latest` and remove the old one once the new one is running, or redeploy into the same resource group.
+
+With `latest`, a partition only gets a checkpoint once it receives its first event. Until then, events that arrive while the function is stopped or restarting are skipped and not sent. This includes the first few minutes after a deployment, while the function host starts up and restarts. Use `earliest` for a first-time setup where data already in the Event Hub should be sent.
+
+The start position can also be set on an existing function app with the `AzureFunctionsJobHost__extensions__eventHubs__initialOffsetOptions__type` app setting (`fromStart` or `fromEnd`). Redeploying the ARM template overwrites the app settings, so set the parameter as well to keep the value.
 
 ## Delivery and Retries
 

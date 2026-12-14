@@ -1,3 +1,10 @@
+### 3.9.0 / 14 Dec 2026
+[FEATURE] Choose where a new deployment starts reading the Event Hub:
+* New optional `EventhubStartPosition` ARM parameter: `earliest` (default, unchanged behavior) or `latest`. It sets the `AzureFunctionsJobHost__extensions__eventHubs__initialOffsetOptions__type` app setting to `fromStart` or `fromEnd`
+* It only applies to a partition with no checkpoint: a new deployment, a new storage account or a new consumer group. Existing checkpoints are always used, so changing it on a running deployment has no effect
+* With `earliest`, a deployment without checkpoints sends everything still retained in the Event Hub, which duplicates data when it replaces an existing deployment. `latest` skips that backlog
+* README: new "Start position and redeploying" section on when a deployment replays retained data and the trade-off of `latest` (events can be skipped until each partition has its first checkpoint, including the first minutes after deployment)
+
 ### 3.8.6 / 04 Nov 2026
 [FIX] Stop dropping logs silently when the export to Coralogix fails:
 * Each invocation now exports its own logs and checks the result, instead of a background batch processor whose errors were swallowed (the invocation reported success and the checkpoint advanced while logs were lost)
