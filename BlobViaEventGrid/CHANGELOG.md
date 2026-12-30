@@ -5,6 +5,9 @@
 <!-- ### version / full date -->
 <!-- * [Update/Bug fix] message that describes the changes that you apply -->
 
+### 2.1.6 / 30 Dec 2026
+* [Update] fix(deps): Bump @grpc/grpc-js to ^1.14.7 to resolve CVE-2026-101915
+
 ### 2.1.5 / 05 Nov 2026
 * [Update] fix(deps): Bump @grpc/grpc-js to ^1.14.5 to resolve CVE-2026-101916 and CVE-2026-101915
 
