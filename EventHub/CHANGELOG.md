@@ -1,3 +1,6 @@
+### 3.9.1 / 30 Dec 2026
+[FIX] fix(deps): Bump @grpc/grpc-js to ^1.14.7 to resolve CVE-2026-101915
+
 ### 3.9.0 / 14 Dec 2026
 [FEATURE] Choose where a new deployment starts reading the Event Hub:
 * New optional `EventhubStartPosition` ARM parameter: `earliest` (default, unchanged behavior) or `latest`. It sets the `AzureFunctionsJobHost__extensions__eventHubs__initialOffsetOptions__type` app setting to `fromStart` or `fromEnd`
